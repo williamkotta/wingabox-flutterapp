@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extends the KUZA logo to the full icon mask: navy top, sunshine band from the logo's band line down. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1F3789" android:pathData="M0,0h108v74.86h-108z"/>
+    <path android:fillColor="#FFE13F" android:pathData="M0,74.86h108v33.14h-108z"/>
+</vector>

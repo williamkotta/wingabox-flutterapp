@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same header gradient as the backend's branded emails: #0c1436 → #14235f → #1e3488 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:type="linear" android:angle="120"
+        android:startColor="#0C1436" android:centerColor="#14235F" android:endColor="#1E3488"/>
+</shape>
