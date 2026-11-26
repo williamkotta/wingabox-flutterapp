@@ -1,23 +1,87 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:kuza_vehicle/core/api.dart';
+import 'package:kuza_vehicle/core/i18n.dart';
+import 'package:kuza_vehicle/core/session.dart';
 import 'package:kuza_vehicle/core/theme.dart';
 import 'package:kuza_vehicle/core/ui.dart';
+import 'package:kuza_vehicle/screens/login.dart';
 import 'package:kuza_vehicle/screens/splash.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    Session.instance.language = 'en';
+  });
+
   testWidgets('splash shows the KUZA logo and wordmark', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: Kz.theme(), home: const SplashScreen()));
     await tester.pump(const Duration(milliseconds: 1500));
 
     expect(find.image(const AssetImage(Kz.logo)), findsOneWidget);
-    expect(find.text('KUZA VEHICLE', findRichText: true), findsOneWidget);
-    expect(find.text('CASH BACKED BY YOUR VEHICLE'), findsOneWidget);
+    expect(find.text('KUZA'), findsOneWidget);
+    expect(find.text('Cash up to TZS 10M, backed by your vehicle.', findRichText: true), findsOneWidget);
+    expect(find.text('VEHICLE CASH'), findsOneWidget);
   });
 
   testWidgets('KzLogo renders the official logo asset', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Center(child: KzLogo()))));
-
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: KzLogo())),
+      ),
+    );
     expect(find.image(const AssetImage(Kz.logo)), findsOneWidget);
+  });
+
+  group('translations', () {
+    test('English is the key; Kiswahili comes from the website dictionary', () {
+      expect(t('Request cash'), 'Request cash');
+      Session.instance.language = 'sw';
+      expect(t('Request cash'), 'Omba pesa');
+      expect(t('Sign in'), 'Ingia');
+    });
+
+    test('placeholders are filled in both languages', () {
+      expect(t('Hello, {name}', {'name': 'Amina'}), 'Hello, Amina');
+      Session.instance.language = 'sw';
+      expect(t('Hello, {name}', {'name': 'Amina'}), contains('Amina'));
+      expect(t('Hello, {name}', {'name': 'Amina'}), isNot(contains('{name}')));
+    });
+
+    test('app-only strings and unknown text', () {
+      Session.instance.language = 'sw';
+      expect(t('Code sent again.'), 'Msimbo umetumwa tena.');
+      expect(t('Some brand new text'), 'Some brand new text'); // falls back to English
+    });
+  });
+
+  group('server address', () {
+    test('localhost file URLs from the API point at the app server', () async {
+      await Api.setBaseUrl('http://192.168.100.229:8000/api');
+      expect(mediaUrl('http://localhost:8000/storage/avatars/1/a.webp'), 'http://192.168.100.229:8000/storage/avatars/1/a.webp');
+      expect(mediaUrl('https://cdn.kuza.co.tz/a.webp'), 'https://cdn.kuza.co.tz/a.webp');
+      expect(mediaUrl(null), isNull);
+      await Api.setBaseUrl('');
+      expect(Api.baseUrl, defaultApiUrl);
+    });
+  });
+
+  testWidgets('sign-in: language switch translates the screen, send needs 9 digits', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: Kz.theme(), home: const LoginScreen()));
+    expect(find.text('Sign in or create account'), findsOneWidget);
+
+    FilledButton send() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Send code'));
+    expect(send().onPressed, isNull);
+    await tester.enterText(find.byType(TextField), '0712 345 678');
+    await tester.pump();
+    expect(send().onPressed, isNotNull);
+
+    await tester.tap(find.text('Kiswahili'));
+    await tester.pumpAndSettle();
+    expect(Session.instance.language, 'sw');
+    expect(find.text(t('Sign in or create account')), findsOneWidget);
+    expect(find.text('Sign in or create account'), findsNothing);
   });
 }

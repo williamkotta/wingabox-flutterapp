@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/gestures.dart';
+
+import '../core/i18n.dart';
 import '../core/theme.dart';
 
 class SignatureController extends ChangeNotifier {
@@ -37,9 +40,10 @@ class SignatureController extends ChangeNotifier {
   }
 }
 
-/// Finger signature for the digital contract.
+/// Finger signature for the digital contract. Claims the touch immediately, so drawing
+/// inside a scrolling page never scrolls the page instead.
 class SignaturePad extends StatelessWidget {
-  const SignaturePad({super.key, required this.controller, this.height = 170});
+  const SignaturePad({super.key, required this.controller, this.height = 180});
   final SignatureController controller;
   final double height;
 
@@ -50,31 +54,43 @@ class SignaturePad extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Kz.line, width: 2),
+        border: Border.all(color: Kz.brand300, width: 2),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: Stack(
           children: [
-            GestureDetector(
-              onPanStart: (d) => controller.begin(d.localPosition),
-              onPanUpdate: (d) => controller.extend(d.localPosition),
-              child: ListenableBuilder(
-                listenable: controller,
-                builder: (_, _) => CustomPaint(painter: _SignaturePainter(controller.strokes), size: Size.infinite),
+            Positioned(left: 16, right: 16, bottom: 34, child: Container(height: 1, color: Kz.line)),
+            RawGestureDetector(
+              gestures: {EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(EagerGestureRecognizer.new, (_) {})},
+              child: Listener(
+                onPointerDown: (e) => controller.begin(e.localPosition),
+                onPointerMove: (e) => controller.extend(e.localPosition),
+                child: ListenableBuilder(
+                  listenable: controller,
+                  builder: (_, _) => CustomPaint(painter: _SignaturePainter(controller.strokes), size: Size.infinite),
+                ),
               ),
             ),
-            const Positioned(
-              left: 12,
-              bottom: 8,
+            Positioned(
+              left: 14,
+              bottom: 10,
               child: IgnorePointer(
-                child: Text('Sign here with your finger', style: TextStyle(color: Kz.line, fontSize: 12)),
+                child: ListenableBuilder(
+                  listenable: controller,
+                  builder: (_, _) => controller.isEmpty
+                      ? Text(
+                          t('Sign here with your finger'),
+                          style: const TextStyle(color: Kz.brand300, fontSize: 12.5, fontWeight: FontWeight.w700),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ),
             ),
             Positioned(
               right: 4,
               top: 4,
-              child: TextButton(onPressed: controller.clear, child: const Text('Clear')),
+              child: TextButton.icon(onPressed: controller.clear, icon: const Icon(Icons.refresh_rounded, size: 16), label: Text(t('Clear'))),
             ),
           ],
         ),

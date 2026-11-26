@@ -1,3 +1,4 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/session.dart';
@@ -8,6 +9,7 @@ import 'screens/welcome.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  initializeDateFormatting(); // month and day names in English and Kiswahili
   Session.instance.restore();
   runApp(const KuzaApp());
 }
