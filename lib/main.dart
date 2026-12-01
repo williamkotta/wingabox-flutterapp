@@ -9,7 +9,7 @@ import 'screens/welcome.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  initializeDateFormatting(); // month and day names in English and Kiswahilii
+  initializeDateFormatting(); // month and day names in English and Kiswahili
   Session.instance.restore();
   runApp(const MogaApp());
 }
