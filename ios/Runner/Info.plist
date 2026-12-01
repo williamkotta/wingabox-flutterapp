@@ -3,19 +3,19 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>KUZA uses the camera to capture your selfie, documents and live vehicle photos.</string>
+	<string>WingaBox uses the camera to capture your selfie, documents and live vehicle photos.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>KUZA records audio with the engine-running video.</string>
+	<string>WingaBox records audio with the engine-running video.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>KUZA stamps vehicle photos and your contract signature with your location to prevent fraud.</string>
+	<string>WingaBox stamps vehicle photos and your contract signature with your location to prevent fraud.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>KUZA lets you attach income documents from your files.</string>
+	<string>WingaBox lets you attach income documents from your files.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>KUZA</string>
+	<string>WingaBox</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>kuza_vehicle</string>
+	<string>moga_finance</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

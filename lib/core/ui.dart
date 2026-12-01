@@ -28,14 +28,13 @@ void toast(BuildContext context, String message, {bool error = false}) {
     );
 }
 
-String errorText(Object e) => e is ApiException ? e.message : t('Cannot reach KUZA. Check your connection.');
+String errorText(Object e) => e is ApiException ? e.message : t('Cannot reach WingaBox. Check your connection.');
 
-/// KUZA brand lockup: the official logo tile + wordmark, as in the backend emails and web app.
+/// WingaBox brand lockup: the official logo tile + wordmark, as in the backend emails and web app.
 class KzLogo extends StatelessWidget {
-  const KzLogo({super.key, this.inverse = false, this.size = 40, this.subtitle = true});
+  const KzLogo({super.key, this.inverse = false, this.size = 40});
   final bool inverse;
   final double size;
-  final bool subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -63,36 +62,26 @@ class KzLogo extends StatelessWidget {
         ),
         SizedBox(width: size * .28),
         Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'KUZA',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: size * .45,
-                  letterSpacing: size * .05,
-                  color: inverse ? Colors.white : Kz.blue700,
-                  height: 1,
-                ),
-              ),
-              if (subtitle) ...[
-                SizedBox(height: size * .08),
-                Text(
-                  t('Vehicle cash').toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.fade,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: size * .22,
-                    letterSpacing: size * .05,
-                    color: inverse ? Kz.yellow : Kz.muted,
-                  ),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'winga'),
+                const TextSpan(
+                  text: 'box',
+                  style: TextStyle(color: Kz.yellow),
                 ),
               ],
-            ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.fade,
+            softWrap: false,
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: size * .55,
+              letterSpacing: -size * .01,
+              color: inverse ? Colors.white : Kz.blue,
+              height: 1,
+            ),
           ),
         ),
       ],
@@ -100,7 +89,7 @@ class KzLogo extends StatelessWidget {
   }
 }
 
-/// App bar styled like the backend's branded email header: night-navy gradient over a 5px sunshine strip.
+/// App bar styled like the backend's branded email header: night-navy gradient over a 5px bright-blue strip.
 AppBar kzAppBar({Widget? title, List<Widget>? actions, PreferredSizeWidget? bottom}) => AppBar(
   title: title,
   actions: actions,
@@ -126,7 +115,7 @@ AppBar kzAppBar({Widget? title, List<Widget>? actions, PreferredSizeWidget? bott
 );
 
 /// Full-screen brand scene shared by the splash and welcome screens (and matching the native
-/// launch screen): night-navy gradient, two soft glows like the website hero, sunshine strip at
+/// launch screen): night-navy gradient, two soft glows like the website hero, bright-blue strip at
 /// the bottom. [drift] (0..1, looping) slowly moves the glows; leave it at 0 for a still scene.
 class BrandBackdrop extends StatelessWidget {
   const BrandBackdrop({super.key, required this.child, this.drift = 0});
@@ -426,7 +415,7 @@ class LangToggle extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
-                        color: s.language == code ? (inverse ? Kz.blueDeep : Kz.blue700) : (inverse ? Kz.brand100 : Kz.muted),
+                        color: s.language == code ? (inverse ? Colors.white : Kz.blue700) : (inverse ? Kz.brand100 : Kz.muted),
                       ),
                     ),
                   ),
@@ -471,11 +460,11 @@ class LanguagePicker extends StatelessWidget {
                           name,
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
-                            color: s.language == code ? Kz.blueDeep : (inverse ? Colors.white : Kz.muted),
+                            color: s.language == code ? (inverse ? Colors.white : Kz.blueDeep) : (inverse ? Colors.white : Kz.muted),
                           ),
                         ),
                       ),
-                      if (s.language == code) Icon(Icons.check_circle_rounded, size: 18, color: inverse ? Kz.blueDeep : Kz.blue),
+                      if (s.language == code) Icon(Icons.check_circle_rounded, size: 18, color: inverse ? Colors.white : Kz.blue),
                     ],
                   ),
                 ),
@@ -572,7 +561,7 @@ class CodeField extends StatelessWidget {
 
 /// Round avatar: photo when set, otherwise initials (web `kz-avatar`).
 class Avatar extends StatelessWidget {
-  const Avatar({super.key, required this.name, this.url, this.size = 36, this.bg = Kz.yellow, this.fg = Kz.blueDeep});
+  const Avatar({super.key, required this.name, this.url, this.size = 36, this.bg = Kz.yellow, this.fg = Colors.white});
   final String name;
   final String? url;
   final double size;

@@ -1,5 +1,5 @@
-name: kuza_vehicle
-description: "KUZA vehicle cash loans: customer app."
+name: moga_finance
+description: "WingaBox vehicle cash loans: customer app."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -26,6 +26,6 @@ flutter:
   assets:
     - assets/images/logo.png
   fonts:
-    - family: Nunito
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Nunito-Variable.ttf
+        - asset: assets/fonts/Inter-Variable.ttf

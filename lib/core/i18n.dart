@@ -20,9 +20,9 @@ bool get isSw => Session.instance.language == 'sw';
 const mobileSw = <String, String>{
   'Server': 'Seva',
   'Server address': 'Anwani ya seva',
-  'The KUZA API this app talks to, e.g. http://192.168.1.10:8000/api': 'API ya KUZA ambayo programu hii inatumia, mf. http://192.168.1.10:8000/api',
-  'Cannot reach KUZA. Check your connection.': 'Imeshindwa kufikia KUZA. Angalia muunganisho wako.',
-  'KUZA is taking too long to answer. Try again.': 'KUZA inachukua muda mrefu kujibu. Jaribu tena.',
+  'The WingaBox API this app talks to, e.g. http://192.168.1.10:8000/api': 'API ya WingaBox ambayo programu hii inatumia, mf. http://192.168.1.10:8000/api',
+  'Cannot reach WingaBox. Check your connection.': 'Imeshindwa kufikia WingaBox. Angalia muunganisho wako.',
+  'WingaBox is taking too long to answer. Try again.': 'WingaBox inachukua muda mrefu kujibu. Jaribu tena.',
   'Code sent again.': 'Msimbo umetumwa tena.',
   'New here? Your account is created when you confirm the code.': 'Mgeni? Akaunti yako inafunguliwa ukithibitisha msimbo.',
   'Welcome back! Enter the code to sign in.': 'Karibu tena! Weka msimbo ili uingie.',
@@ -37,7 +37,7 @@ const mobileSw = <String, String>{
   'A video from your gallery': 'Video kutoka kwenye video zako',
   'Last updated {time}': 'Imesasishwa {time}',
   // Same wording as the backend's branded emails.
-  'Kuza will never ask for your password or code by phone or email.': 'Kuza haitakuomba kamwe nenosiri au nambari yako kwa simu au barua pepe.',
+  'WingaBox will never ask for your password or code by phone or email.': 'WingaBox haitakuomba kamwe nenosiri au nambari yako kwa simu au barua pepe.',
   'Too many attempts. Please wait a minute and try again.': 'Majaribio mengi mno. Tafadhali subiri dakika moja kisha ujaribu tena.',
   'month': 'mwezi',
   'Signing…': 'Inasaini…',

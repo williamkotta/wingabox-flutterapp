@@ -12,7 +12,7 @@ import '../core/ui.dart';
 ///
 /// It is the middle of one continuous scene:
 ///   native launch screen (navy + logo)  →  this splash  →  welcome / home.
-/// So it uses the same [BrandBackdrop] as the welcome screen, the same "KUZA / Vehicle cash"
+/// So it uses the same [BrandBackdrop] as the welcome screen, the same "WINGABOX"
 /// lockup as the app header, and the same translated headline as the website hero.
 ///
 /// Layout, top to bottom:   logo mark  ·  wordmark  ·  headline  ·  loader  ·  footer
@@ -64,7 +64,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     return Scaffold(
       backgroundColor: Kz.blueNight,
       body: Semantics(
-        label: 'KUZA',
+        label: 'WingaBox',
         liveRegion: true,
         child: AnimatedBuilder(
           animation: Listenable.merge([_intro, _loop]),
@@ -206,29 +206,34 @@ class _Halo extends StatelessWidget {
   }
 }
 
-/// "KUZA" over "VEHICLE CASH": the same lockup as [KzLogo] in the app header, at hero size.
+/// "winga" + "box" in the logo's two colours, matching the [KzLogo] lockup in the header, at hero size.
 class _Wordmark extends StatelessWidget {
   const _Wordmark();
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      const Text(
-        'KUZA',
-        style: TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w900, letterSpacing: 10, height: 1),
+      const Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: 'winga'),
+            TextSpan(text: 'box', style: TextStyle(color: Kz.yellow)),
+          ],
+        ),
+        style: TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w900, letterSpacing: -0.5, height: 1),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 22, height: 2, color: Kz.yellow.withValues(alpha: .7)),
-          const SizedBox(width: 10),
-          Text(
-            t('Vehicle cash').toUpperCase(),
-            style: const TextStyle(color: Kz.yellow, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 4),
+          Container(width: 26, height: 2, color: Kz.yellow.withValues(alpha: .7)),
+          const SizedBox(width: 12),
+          const Text(
+            'VEHICLE CASH',
+            style: TextStyle(color: Kz.brand200, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 5, height: 1),
           ),
-          const SizedBox(width: 10),
-          Container(width: 22, height: 2, color: Kz.yellow.withValues(alpha: .7)),
+          const SizedBox(width: 7), // balances the trailing letter spacing
+          Container(width: 26, height: 2, color: Kz.yellow.withValues(alpha: .7)),
         ],
       ),
     ],
@@ -244,17 +249,16 @@ class _Headline extends StatelessWidget {
     final max = tzs(asInt(Session.instance.product?['max_loan'] ?? 10000000), short: true);
     return Column(
       children: [
-        Pill(t('Vehicle cash loans · Tanzania'), bg: Kz.yellow, fg: Kz.blueDeep),
+        Pill(t('WINGABOX · Vehicle cash loans'), bg: Kz.yellow, fg: Colors.white),
         const SizedBox(height: 14),
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '${t('Cash up to')} '),
+              TextSpan(text: '${t('Cash against your car,')} '),
               TextSpan(
-                text: max,
+                text: t('up to TZS {max}', {'max': max.replaceFirst('TZS ', '')}),
                 style: const TextStyle(color: Kz.yellow),
               ),
-              TextSpan(text: t(', backed by your vehicle.')),
             ],
           ),
           textAlign: TextAlign.center,
@@ -303,13 +307,13 @@ class _Loader extends StatelessWidget {
   );
 }
 
-/// "Kuza Capital · Dar es Salaam, Tanzania", as in the footer of the backend's emails.
+/// "WingaBox · Dar es Salaam, Tanzania", as in the footer of the backend's emails.
 class _Footer extends StatelessWidget {
   const _Footer();
 
   @override
   Widget build(BuildContext context) => Text(
-    'Kuza Capital · ${t('Dar es Salaam, Tanzania')}',
+    'WingaBox · ${t('Dar es Salaam, Tanzania')}',
     style: const TextStyle(color: Kz.brand300, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3),
   );
 }

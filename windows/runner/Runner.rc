@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "tz.co.kuza" "\0"
-            VALUE "FileDescription", "kuza_vehicle" "\0"
+            VALUE "CompanyName", "tz.co.mogafinance" "\0"
+            VALUE "FileDescription", "moga_finance" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "kuza_vehicle" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 tz.co.kuza. All rights reserved." "\0"
-            VALUE "OriginalFilename", "kuza_vehicle.exe" "\0"
-            VALUE "ProductName", "kuza_vehicle" "\0"
+            VALUE "InternalName", "moga_finance" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 tz.co.mogafinance. All rights reserved." "\0"
+            VALUE "OriginalFilename", "moga_finance.exe" "\0"
+            VALUE "ProductName", "moga_finance" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

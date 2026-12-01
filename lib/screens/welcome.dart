@@ -54,42 +54,71 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Row(children: [KzLogo(inverse: true, size: 44), Spacer(), LangToggle(inverse: true)]),
+                          const Row(
+                            children: [
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: KzLogo(inverse: true, size: 40),
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              LangToggle(inverse: true),
+                            ],
+                          ),
                           const Spacer(),
                           const SizedBox(height: 28),
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Pill(t('Vehicle cash loans · Tanzania'), bg: Kz.yellow, fg: Kz.blueDeep),
+                            child: Pill(
+                              t('WINGABOX · Vehicle cash loans'),
+                              bg: Kz.yellow,
+                              fg: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text.rich(
                             TextSpan(
                               children: [
-                                TextSpan(text: '${t('Cash up to')} '),
+                                TextSpan(text: '${t('Cash against your car,')} '),
                                 TextSpan(
-                                  text: 'TZS $maxShort',
+                                  text: t('up to TZS {max}', {'max': maxShort}),
                                   style: const TextStyle(color: Kz.yellow),
                                 ),
-                                TextSpan(text: t(', backed by your vehicle.')),
                               ],
                             ),
-                            style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w900, height: 1.08),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 36,
+                              fontWeight: FontWeight.w900,
+                              height: 1.08,
+                            ),
                           ),
                           const SizedBox(height: 14),
                           Text(
                             t(
-                              "Your car is the security and you keep driving it. Apply from your phone, get a decision from Kuza's credit team, and receive cash straight to M-Pesa or your bank.",
+                              "Your car is the security and you keep driving it. Apply from your phone, get a decision from WingaBox's credit team, and receive cash straight to M-Pesa or your bank.",
                             ),
-                            style: const TextStyle(color: Kz.brand100, fontSize: 15.5, height: 1.45),
+                            style: const TextStyle(
+                              color: Kz.brand100,
+                              fontSize: 15.5,
+                              height: 1.45,
+                            ),
                           ),
                           const SizedBox(height: 22),
                           Row(
                             children: [
                               for (final (v, k) in [
                                 (maxShort, 'Max TZS'),
-                                ('${rate % 1 == 0 ? rate.toInt() : rate}%', 'Per month'),
+                                (
+                                  '${rate % 1 == 0 ? rate.toInt() : rate}%',
+                                  'Per month',
+                                ),
                                 ('$term', 'Months'),
-                              ]) ...[Expanded(child: _fact(v, t(k))), if (k != 'Months') const SizedBox(width: 10)],
+                              ]) ...[
+                                Expanded(child: _fact(v, t(k))),
+                                if (k != 'Months') const SizedBox(width: 10),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 26),
@@ -98,7 +127,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           const SizedBox(height: 18),
                           FilledButton(
                             style: Kz.sunButton(),
-                            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen())),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                            ),
                             child: Text(t('Apply now')),
                           ),
                           const SizedBox(height: 10),
@@ -108,7 +141,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               foregroundColor: Colors.white,
                               side: const BorderSide(color: Colors.white30),
                             ),
-                            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen())),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                            ),
                             child: Text(t('Sign in')),
                           ),
                         ],
@@ -127,7 +164,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   /// `.kz-stat.kz-stat-sun` on the hero.
   Widget _fact(String v, String k) => Container(
     clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .1),
+      borderRadius: BorderRadius.circular(16),
+    ),
     child: IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,12 +180,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 children: [
                   Text(
                     v,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Kz.yellow),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: Kz.yellow,
+                    ),
                   ),
                   Text(
                     k,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Kz.brand100),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: Kz.brand100,
+                    ),
                   ),
                 ],
               ),
@@ -166,7 +214,12 @@ class FieldLabelInverse extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text.toUpperCase(),
-      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: Kz.brand200),
+      style: const TextStyle(
+        fontSize: 11.5,
+        fontWeight: FontWeight.w800,
+        letterSpacing: .6,
+        color: Kz.brand200,
+      ),
     ),
   );
 }

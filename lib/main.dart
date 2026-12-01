@@ -11,17 +11,17 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   initializeDateFormatting(); // month and day names in English and Kiswahili
   Session.instance.restore();
-  runApp(const KuzaApp());
+  runApp(const MogaApp());
 }
 
-class KuzaApp extends StatefulWidget {
-  const KuzaApp({super.key});
+class MogaApp extends StatefulWidget {
+  const MogaApp({super.key});
 
   @override
-  State<KuzaApp> createState() => _KuzaAppState();
+  State<MogaApp> createState() => _MogaAppState();
 }
 
-class _KuzaAppState extends State<KuzaApp> {
+class _MogaAppState extends State<MogaApp> {
   /// Keep the splash up long enough for its intro animation to land.
   bool _minSplashElapsed = false;
 
@@ -36,7 +36,7 @@ class _KuzaAppState extends State<KuzaApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'KUZA Vehicle',
+      title: 'WingaBox',
       debugShowCheckedModeBanner: false,
       theme: Kz.theme(),
       home: ListenableBuilder(

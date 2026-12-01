@@ -1,32 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Kuza Capital brand (kuzacapital.co.tz): the same tokens as the web frontend (frontend/src/styles.css).
+/// WINGABOX brand (logo colours: navy #08024A for trust, bright blue #0A77F8 for money and action):
+/// the same tokens as the web frontend (frontend/src/styles.css). Text on navy and on bright blue is white.
 class Kz {
-  static const brand50 = Color(0xFFF4F6FD);
-  static const brand100 = Color(0xFFE6EBFA);
-  static const brand200 = Color(0xFFD5DCF1);
-  static const brand300 = Color(0xFFA0ABD2);
-  static const brand400 = Color(0xFF5D688F);
-  static const brand500 = Color(0xFF3A4FAE);
-  static const blue = Color(0xFF1E3488); // brand-600
-  static const blue700 = Color(0xFF1A2D76);
-  static const blueDeep = Color(0xFF14235F); // brand-800 = ink
-  static const brand900 = Color(0xFF141E4A);
-  static const blueNight = Color(0xFF0C1436); // brand-950
-  static const sun100 = Color(0xFFFFF8D1);
-  static const sun200 = Color(0xFFFFF0A3);
-  static const yellow = Color(0xFFFFE03A); // sun-300
-  static const sun400 = Color(0xFFF5D10F);
-  static const sun500 = Color(0xFFD9B600);
-  static const ink = blueDeep;
-  static const body = Color(0xFF3A456F);
-  static const muted = Color(0xFF5D688F);
-  static const ok = Color(0xFF0B7A55);
-  static const okSoft = Color(0xFFECFDF5);
-  static const bad = Color(0xFFC53A22);
-  static const badSoft = Color(0xFFFEF2F2);
-  static const warn = Color(0xFFB45309);
-  static const warnSoft = Color(0xFFFFFBEB);
+  static const brand50 = Color(0xFFF3F6F8);
+  static const brand100 = Color(0xFFE6ECF0);
+  static const brand200 = Color(0xFFD4DFE7);
+  static const brand300 = Color(0xFFC5D0F0);
+  static const brand400 = Color(0xFF5F7D92);
+  static const brand500 = Color(0xFF1A2FB8);
+  static const blue = Color(0xFF08024A); // brand-600
+  static const blue700 = Color(0xFF06023A);
+  static const blueDeep = Color(0xFF05012E); // brand-800 = ink
+  static const brand900 = Color(0xFF0E1A22);
+  static const blueNight = Color(0xFF081219); // brand-950
+  static const sun100 = Color(0xFFE6F1FF);
+  static const sun200 = Color(0xFF9CC8FF);
+  static const yellow = Color(0xFF0A77F8); // sun-300
+  static const sun400 = Color(0xFF0A5BC4);
+  static const sun500 = Color(0xFF0B4A9E); // blue deep: text on blue light
+  static const ink = Color(0xFF14212B);
+  static const body = Color(0xFF4A5865);
+  static const muted = Color(0xFF6B7A88);
+  static const ok = Color(0xFF1F8A4C);
+  static const okSoft = Color(0xFFE6F4EC);
+  static const bad = Color(0xFFC0362C);
+  static const badSoft = Color(0xFFFCEBEA);
+  static const warn = Color(0xFFB7791F);
+  static const warnSoft = Color(0xFFFFF4DC);
   static const paper = brand50;
   static const tint = brand100;
   static const line = brand200;
@@ -46,7 +47,7 @@ class Kz {
   /// The web `.kz-edge` bar along the top of feature cards.
   static const edgeGradient = LinearGradient(colors: [blueDeep, blue, yellow], stops: [0, .45, 1]);
 
-  static const _font = 'Nunito';
+  static const _font = 'Inter';
 
   static ThemeData theme() {
     final scheme = ColorScheme.fromSeed(
@@ -141,7 +142,7 @@ class Kz {
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: yellow,
+        indicatorColor: sun100,
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
@@ -160,12 +161,12 @@ class Kz {
     );
   }
 
-  /// `.btn-sun`: sunshine button with navy text.
+  /// `.btn-sun`: bright-blue action button with white text.
   static ButtonStyle sunButton() => FilledButton.styleFrom(
     backgroundColor: yellow,
-    foregroundColor: blueDeep,
+    foregroundColor: Colors.white,
     disabledBackgroundColor: yellow.withValues(alpha: .5),
-    disabledForegroundColor: blueDeep.withValues(alpha: .6),
+    disabledForegroundColor: Colors.white.withValues(alpha: .7),
   );
 
   /// `.btn-ghost` with red text (sign out).

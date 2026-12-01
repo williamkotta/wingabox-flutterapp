@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
         'code': _code.text,
         if (_isNew) 'name': _name.text.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase(),
         'language': s.language,
-        'device': 'KUZA app',
+        'device': 'WingaBox app',
       });
       await s.signIn('${r['token']}', r['user'] as Map<String, dynamic>);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(t('The KUZA API this app talks to, e.g. http://192.168.1.10:8000/api'), style: const TextStyle(fontSize: 13)),
+            Text(t('The WingaBox API this app talks to, e.g. http://192.168.1.10:8000/api'), style: const TextStyle(fontSize: 13)),
             const SizedBox(height: 12),
             TextField(controller: c, keyboardType: TextInputType.url, autocorrect: false),
           ],
@@ -183,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        t('Kuza will never ask for your password or code by phone or email.'),
+                        t('WingaBox will never ask for your password or code by phone or email.'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 12, color: Kz.muted),
                       ),

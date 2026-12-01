@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = kuza_vehicle
+PRODUCT_NAME = moga_finance
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = tz.co.kuza.kuzaVehicle
+PRODUCT_BUNDLE_IDENTIFIER = tz.co.mogafinance.mogaFinance
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 tz.co.kuza. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 tz.co.mogafinance. All rights reserved.

@@ -1,3 +1,3 @@
-# kuza_vehicle
+# moga_finance
 
 A new Flutter project.

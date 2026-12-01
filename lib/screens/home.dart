@@ -7,7 +7,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
 import 'apply.dart';
-import 'cash.dart';
+import 'securing.dart';
 import 'contract.dart';
 import 'loans.dart';
 import 'notifications.dart';
@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 isLabelVisible: s.unread > 0,
                 label: Text('${s.unread > 9 ? '9+' : s.unread}'),
                 backgroundColor: Kz.yellow,
-                textColor: Kz.blueDeep,
+                textColor: Colors.white,
                 child: const Icon(Icons.notifications_none_rounded),
               ),
             ),
@@ -85,10 +85,10 @@ class _Dashboard extends StatelessWidget {
   const _Dashboard();
 
   static const _stageHelp = {
-    'credit_review': 'A credit officer is checking your identity, credit bureau, bank statement and employer letter.',
-    'inspection': 'A Kuza technician will contact you to inspect the vehicle at your location (fee TZS 20,000).',
-    'valuation': 'Our valuer is confirming the value of your vehicle.',
-    'committee': 'The Loan Committee is reviewing your case. Two of three approvals are needed.',
+    'credit_review': 'The WingaBox document team is checking your NIDA, face scan, TIN, e-card and bank statement.',
+    'inspection': 'A WingaBox technician will call you and inspect the car at your location.',
+    'valuation': 'The valuation team is setting the value of your car and the maximum loan.',
+    'committee': 'Management is approving the amount. You will get an SMS as soon as it is decided.',
   };
 
   @override
@@ -111,8 +111,8 @@ class _Dashboard extends StatelessWidget {
 
   Widget _start(BuildContext context) {
     final p = Session.instance.product;
-    final rate = num.tryParse('${p?['monthly_rate'] ?? 10}') ?? 10;
-    final term = asInt(p?['term_months'] ?? 3);
+    final rate = num.tryParse('${p?['monthly_rate'] ?? 6.5}') ?? 6.5;
+    final term = asInt(p?['term_months'] ?? 6);
     return KzCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -125,14 +125,14 @@ class _Dashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t('Vehicle cash loan'),
+                  t('Cash against your car'),
                   style: const TextStyle(color: Kz.brand200, fontWeight: FontWeight.w800, fontSize: 13),
                 ),
                 const SizedBox(height: 4),
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: '${t('Cash up to')} '),
+                      TextSpan(text: '${t('Up to')} '),
                       TextSpan(
                         text: tzs(p?['max_loan'] ?? 10000000, short: true),
                         style: const TextStyle(color: Kz.yellow),
@@ -143,9 +143,7 @@ class _Dashboard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  rate == 10 && term == 3
-                      ? t('10% per month · 3 months · you keep driving your vehicle.')
-                      : '$rate% / ${t('month')} · $term ${t('months')}',
+                  t('{rate}% per month · {term} months · keep driving it · money in 24 hours.', {'rate': rate, 'term': term}),
                   style: const TextStyle(color: Kz.brand100),
                 ),
               ],
@@ -160,7 +158,7 @@ class _Dashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(t('It takes about 15 minutes. Have your NIDA, vehicle card and income documents ready.')),
+                Text(t('It takes about 15 minutes. Have your NIDA, TIN, vehicle e-card and payout account ready.')),
                 const SizedBox(height: 14),
                 FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, const ApplyScreen()), child: Text(t('Start application'))),
               ],
@@ -208,6 +206,24 @@ class _Dashboard extends StatelessWidget {
                 ),
               ],
             ),
+            if (asInt(a['step']) > 0) ...[
+              const SizedBox(height: 6),
+              Text(t('Step {n} of 12', {'n': asInt(a['step'])}), style: const TextStyle(color: Kz.muted, fontWeight: FontWeight.w800, fontSize: 12)),
+            ],
+            if (a['expected_cash_by'] != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(color: Kz.blue, borderRadius: BorderRadius.circular(14)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('Expected cash by'), style: const TextStyle(color: Kz.brand100, fontWeight: FontWeight.w700, fontSize: 12)),
+                    Text(date(a['expected_cash_by'], 'EEE d MMM, HH:mm'), style: const TextStyle(color: Kz.yellow, fontWeight: FontWeight.w900, fontSize: 17)),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 18),
             _Progress(index: idx),
             const SizedBox(height: 18),
@@ -232,7 +248,6 @@ class _Dashboard extends StatelessWidget {
 
   List<Widget> _next(BuildContext context, Map<String, dynamic> a, String stage) {
     final pre = a['vehicle'] is Map ? (a['vehicle']['pre_check'] as Map<String, dynamic>?) : null;
-    final security = a['security'] as Map<String, dynamic>?;
     switch (stage) {
       case 'draft':
         final missing = (a['checklist']?['missing'] as List?)?.length ?? 0;
@@ -250,7 +265,7 @@ class _Dashboard extends StatelessWidget {
         ];
       case 'info_requested':
         return [
-          _bold(t('Your credit officer needs more information'), color: Kz.warn),
+          _bold(t('WingaBox needs a document again'), color: Kz.warn),
           const SizedBox(height: 4),
           Text(t('${a['info_request'] ?? ''}')),
           const SizedBox(height: 12),
@@ -258,36 +273,25 @@ class _Dashboard extends StatelessWidget {
         ];
       case 'contract_sent':
         return [
-          _bold('🎉 ${t('Approved for {amount}', {'amount': tzs(a['approved_limit'])})}', size: 18),
+          _bold('🎉 ${t('Approved! {amount}', {'amount': tzs(a['approved_limit'])})}', size: 18),
           const SizedBox(height: 4),
-          Text(t('Read and sign your loan and vehicle security agreement.')),
+          Text(t('You receive {net} after fees. Review the offer and sign.', {'net': tzs(a['contract']?['net_amount'])})),
           const SizedBox(height: 12),
-          FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, const ContractScreen()), child: Text(t('Read & sign contract'))),
+          FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, const ContractScreen()), child: Text(t('Review & sign'))),
         ];
       case 'security':
         return [
-          _bold(t('Securing your vehicle')),
+          _bold(t('Securing your car')),
           const SizedBox(height: 6),
-          CheckRow(security?['title_added_at'] != null, t('Kuza added to the TRA title'), pending: true),
-          CheckRow(security?['gps_live_at'] != null, t('GPS tracker fitted and live'), pending: true),
-          const SizedBox(height: 6),
-          Text(
-            t("Legal will collect your original vehicle card. We'll SMS you when cash is ready to request."),
-            style: const TextStyle(fontSize: 12, color: Kz.muted),
-          ),
+          CheckRow(a['locks']?['title'] == true, t('WINGABOX added on the TRA title'), pending: true),
+          CheckRow(a['locks']?['insurance'] == true, t('Insurer names WINGABOX beneficiary'), pending: true),
+          CheckRow(a['locks']?['gps'] == true, t('GPS tracker fitted'), pending: true),
+          const SizedBox(height: 12),
+          FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, const SecuringScreen()), child: Text(t('Upload insurer endorsement'))),
         ];
       case 'active':
         return [
-          Text(
-            t('Available to request'),
-            style: const TextStyle(color: Kz.muted, fontWeight: FontWeight.w800, fontSize: 13),
-          ),
-          Text(
-            tzs(a['available_limit']),
-            style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Kz.blue700),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, const CashScreen()), child: Text(t('Request cash'))),
+          ..._activeLoan(context, a),
         ];
       case 'rejected':
         return [
@@ -299,7 +303,7 @@ class _Dashboard extends StatelessWidget {
         ];
       case 'closed':
         return [
-          _bold(t('Closed — your title has been released.')),
+          _bold(t('Loan repaid. Your title has been released and the GPS removed.')),
           const SizedBox(height: 12),
           FilledButton(onPressed: () => openPage(context, const ApplyScreen()), child: Text(t('Start a new application'))),
         ];
@@ -313,18 +317,47 @@ class _Dashboard extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '${t('Pre-approved up to')} '),
+                  TextSpan(text: '${t('Instant check: up to')} '),
                   TextSpan(
                     text: tzs(a['pre_approved_limit']),
                     style: const TextStyle(fontWeight: FontWeight.w900, color: Kz.ink),
                   ),
-                  TextSpan(text: ' ${t('(final limit set by the Loan Committee).')}'),
+                  TextSpan(text: ' ${t('(final amount approved by management).')}'),
                 ],
               ),
             ),
           ],
         ];
     }
+  }
+
+  /// After payout: what was received, what is left and the next instalment; before payout: cash on its way.
+  List<Widget> _activeLoan(BuildContext context, Map<String, dynamic> a) {
+    final loans = (a['loans'] as List? ?? []).whereType<Map>().map((m) => m.cast<String, dynamic>()).toList();
+    final loan = loans.isEmpty ? null : loans.first;
+    if (loan == null || loan['status'] != 'disbursed') {
+      return [
+        _bold(t('Your car is secured. Cash is on its way.')),
+        const SizedBox(height: 4),
+        Text(t('WingaBox is sending {amount} to {channel} {account}.', {
+          'amount': tzs(loan?['net_amount']),
+          'channel': t(payoutChannels[a['payout_channel']] ?? '${a['payout_channel'] ?? ''}'),
+          'account': '${a['payout_account'] ?? ''}',
+        })),
+      ];
+    }
+    final inst = (loan['instalments'] as List? ?? []).whereType<Map>().map((m) => m.cast<String, dynamic>()).toList();
+    final outstanding = inst.fold<int>(0, (t, i) => t + asInt(i['amount']) - asInt(i['paid_amount']));
+    final next = inst.where((i) => i['status'] != 'paid').firstOrNull;
+    return [
+      _bold('✓ ${t('{amount} received', {'amount': tzs(loan['net_amount'])})}', color: Kz.ok),
+      const SizedBox(height: 8),
+      Text(t('Outstanding'), style: const TextStyle(color: Kz.muted, fontWeight: FontWeight.w800, fontSize: 13)),
+      Text(tzs(outstanding), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Kz.blue700)),
+      if (next != null) Text(t('Next: {amount} due {date}', {'amount': tzs(asInt(next['amount']) - asInt(next['paid_amount'])), 'date': date(next['due_date'], 'd MMM')})),
+      const SizedBox(height: 12),
+      FilledButton(style: Kz.sunButton(), onPressed: () => openPage(context, Scaffold(appBar: kzAppBar(title: Text(t('My loans'))), body: const LoansScreen())), child: Text(t('Pay now'))),
+    ];
   }
 
   Widget _statement(Map<String, dynamic> a, Map<String, dynamic> c) {

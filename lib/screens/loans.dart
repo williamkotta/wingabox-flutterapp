@@ -20,12 +20,11 @@ class _LoansScreenState extends State<LoansScreen> {
   String? _error;
 
   static const _statusLabel = {
-    'requested': 'Requested',
-    'ops_released': 'Approved by operations',
+    'requested': 'Waiting for locks',
     'finance_made': 'Payment in progress',
-    'disbursed': 'Active',
+    'disbursed': 'Repaying',
     'closed': 'Repaid',
-    'rejected': 'Not paid',
+    'rejected': 'On hold',
   };
 
   @override
@@ -85,7 +84,7 @@ class _LoansScreenState extends State<LoansScreen> {
                     const Icon(Icons.receipt_long_outlined, size: 44, color: Kz.brand300),
                     const SizedBox(height: 8),
                     Text(
-                      '${t('No loans yet.')} ${t('Request cash')} ${t('once your limit is active.')}',
+                      t('No loan yet. Your loan appears here once you sign the offer.'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Kz.muted),
                     ),

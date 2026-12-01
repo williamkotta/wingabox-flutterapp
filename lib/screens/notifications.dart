@@ -105,7 +105,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                         onTap: isUnread ? () => _read(asInt(n['id'])) : null,
                         leading: CircleAvatar(
                           backgroundColor: isUnread ? Kz.yellow : Kz.brand100,
-                          child: Icon(Icons.notifications_rounded, color: isUnread ? Kz.blueDeep : Kz.brand400, size: 20),
+                          child: Icon(Icons.notifications_rounded, color: isUnread ? Colors.white : Kz.brand400, size: 20),
                         ),
                         title: Text(
                           t('${n['title'] ?? ''}'),

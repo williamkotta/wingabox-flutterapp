@@ -28,17 +28,17 @@ int asInt(dynamic v) => v is int ? v : (v is double ? v.round() : int.tryParse('
 const stageOrder = ['draft', 'credit_review', 'inspection', 'valuation', 'committee', 'contract_sent', 'security', 'active'];
 
 const _stageLabel = {
-  'draft': 'Draft',
-  'credit_review': 'Credit review',
-  'info_requested': 'Info requested',
+  'draft': 'Apply & upload',
+  'credit_review': 'Document verification',
+  'info_requested': 'Re-upload requested',
   'inspection': 'Inspection',
   'valuation': 'Valuation',
-  'committee': 'Committee',
-  'contract_sent': 'Contract sent',
-  'security': 'Title & GPS',
-  'active': 'Active limit',
+  'committee': 'Management approval',
+  'contract_sent': 'Agree & sign',
+  'security': 'Securing the car',
+  'active': 'Paid · repaying',
   'closed': 'Closed',
-  'rejected': 'Rejected',
+  'rejected': 'Declined',
 };
 
 String stageLabel(String stage) => t(_stageLabel[stage] ?? humanizeRaw(stage));

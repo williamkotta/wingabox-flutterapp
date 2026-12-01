@@ -7,11 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'i18n.dart';
 
-/// Laravel API base URL.
-///   Build time:  flutter build apk --dart-define=API_URL=http://192.168.100.229:8000/api
+/// Laravel API base URL. Defaults to the live WingaBox server.
+///   Build time:  flutter build apk --dart-define=API_URL=http://192.168.100.229:8000/api  (a local backend)
 ///   Run time:    long-press the logo on the sign-in screen to point the app at another server.
-/// The fallback is the Android emulator's alias for the host machine.
-const defaultApiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000/api');
+const productionApiUrl = 'https://vehicle.mogafinance.co.tz/api';
+const defaultApiUrl = String.fromEnvironment('API_URL', defaultValue: productionApiUrl);
 
 /// File URLs from the API are built from the backend's APP_URL, which in development is
 /// http://localhost:8000: unreachable from a phone. Point those at the server the app uses.
@@ -63,7 +63,7 @@ class Api {
 
   Map<String, String> get _headers {
     final t = tokenProvider();
-    return {'Accept': 'application/json', 'User-Agent': 'KUZA App (Android)', if (t != null) 'Authorization': 'Bearer $t'};
+    return {'Accept': 'application/json', 'User-Agent': 'WingaBox App (Android)', if (t != null) 'Authorization': 'Bearer $t'};
   }
 
   Map<String, String> get _jsonHeaders => {..._headers, 'Content-Type': 'application/json'};
@@ -92,13 +92,13 @@ class Api {
     try {
       r = await request().timeout(timeout);
     } on TimeoutException {
-      throw ApiException(t('KUZA is taking too long to answer. Try again.'));
+      throw ApiException(t('WingaBox is taking too long to answer. Try again.'));
     } on SocketException {
-      throw ApiException(t('Cannot reach KUZA. Check your connection.'));
+      throw ApiException(t('Cannot reach WingaBox. Check your connection.'));
     } on http.ClientException {
-      throw ApiException(t('Cannot reach KUZA. Check your connection.'));
+      throw ApiException(t('Cannot reach WingaBox. Check your connection.'));
     } on HandshakeException {
-      throw ApiException(t('Cannot reach KUZA. Check your connection.'));
+      throw ApiException(t('Cannot reach WingaBox. Check your connection.'));
     }
     return _decode(r);
   }

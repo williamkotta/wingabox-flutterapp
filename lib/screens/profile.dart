@@ -149,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                             ),
-                            child: const Icon(Icons.photo_camera_rounded, size: 15, color: Kz.blueDeep),
+                            child: const Icon(Icons.photo_camera_rounded, size: 15, color: Colors.white),
                           ),
                         ),
                       ],

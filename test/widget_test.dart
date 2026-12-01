@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:kuza_vehicle/core/api.dart';
-import 'package:kuza_vehicle/core/i18n.dart';
-import 'package:kuza_vehicle/core/session.dart';
-import 'package:kuza_vehicle/core/theme.dart';
-import 'package:kuza_vehicle/core/ui.dart';
-import 'package:kuza_vehicle/screens/login.dart';
-import 'package:kuza_vehicle/screens/splash.dart';
+import 'package:moga_finance/core/api.dart';
+import 'package:moga_finance/core/i18n.dart';
+import 'package:moga_finance/core/session.dart';
+import 'package:moga_finance/core/theme.dart';
+import 'package:moga_finance/core/ui.dart';
+import 'package:moga_finance/screens/login.dart';
+import 'package:moga_finance/screens/splash.dart';
 
 void main() {
   setUp(() {
@@ -16,13 +16,13 @@ void main() {
     Session.instance.language = 'en';
   });
 
-  testWidgets('splash shows the KUZA logo and wordmark', (tester) async {
+  testWidgets('splash shows the WingaBox logo and wordmark', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: Kz.theme(), home: const SplashScreen()));
     await tester.pump(const Duration(milliseconds: 1500));
 
     expect(find.image(const AssetImage(Kz.logo)), findsOneWidget);
-    expect(find.text('KUZA'), findsOneWidget);
-    expect(find.text('Cash up to TZS 10M, backed by your vehicle.', findRichText: true), findsOneWidget);
+    expect(find.text('wingabox', findRichText: true), findsOneWidget);
+    expect(find.text('Cash against your car, up to TZS 10M', findRichText: true), findsOneWidget);
     expect(find.text('VEHICLE CASH'), findsOneWidget);
   });
 
@@ -33,6 +33,7 @@ void main() {
       ),
     );
     expect(find.image(const AssetImage(Kz.logo)), findsOneWidget);
+    expect(find.text('wingabox', findRichText: true), findsOneWidget);
   });
 
   group('translations', () {
@@ -61,7 +62,7 @@ void main() {
     test('localhost file URLs from the API point at the app server', () async {
       await Api.setBaseUrl('http://192.168.100.229:8000/api');
       expect(mediaUrl('http://localhost:8000/storage/avatars/1/a.webp'), 'http://192.168.100.229:8000/storage/avatars/1/a.webp');
-      expect(mediaUrl('https://cdn.kuza.co.tz/a.webp'), 'https://cdn.kuza.co.tz/a.webp');
+      expect(mediaUrl('https://cdn.mogafinance.co.tz/a.webp'), 'https://cdn.mogafinance.co.tz/a.webp');
       expect(mediaUrl(null), isNull);
       await Api.setBaseUrl('');
       expect(Api.baseUrl, defaultApiUrl);

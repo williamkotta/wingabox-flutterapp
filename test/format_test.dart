@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuza_vehicle/core/format.dart';
+import 'package:moga_finance/core/format.dart';
 
 void main() {
   test('formats TZS like the web app', () {

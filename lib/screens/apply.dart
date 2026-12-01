@@ -12,10 +12,10 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
 
-enum _Step { type, identity, income, card, photos, review }
+enum _Step { type, identity, income, card, photos, payout, review }
 
-/// Web /app/apply: account type → NIDA & live selfie → income documents → vehicle card →
-/// 11 live photos + engine video → submit to the vehicle value engine.
+/// Web /app/apply (WingaBox steps 2–3): amount + account type → NIDA & face → TIN & income → vehicle e-card →
+/// 12 guided live photos → payout account in the NIDA name → submit to the vehicle value engine.
 class ApplyScreen extends StatefulWidget {
   const ApplyScreen({super.key});
 
@@ -34,7 +34,12 @@ class _ApplyScreenState extends State<ApplyScreen> {
   File? _selfiePreview;
   Map<String, dynamic>? _preCheck;
 
-  final _amount = TextEditingController();
+  int _amountVal = 4200000;
+  String _channel = 'mpesa';
+  final _winga = TextEditingController();
+  final _payAccount = TextEditingController();
+  final _payName = TextEditingController();
+  final _payBank = TextEditingController();
   final _nida = TextEditingController();
   final _nidaName = TextEditingController();
   final _employer = TextEditingController();
@@ -46,17 +51,18 @@ class _ApplyScreenState extends State<ApplyScreen> {
   };
 
   static const _steps = [
-    (_Step.type, 'Account type'),
-    (_Step.identity, 'NIDA & selfie'),
-    (_Step.income, 'Income'),
-    (_Step.card, 'Vehicle card'),
-    (_Step.photos, 'Photos & video'),
+    (_Step.type, 'Amount'),
+    (_Step.identity, 'NIDA & face'),
+    (_Step.income, 'TIN & income'),
+    (_Step.card, 'Vehicle e-card'),
+    (_Step.photos, '12 photos'),
+    (_Step.payout, 'Payout'),
     (_Step.review, 'Submit'),
   ];
   static const _accountTypes = [
-    ('employee', 'Employee', 'Contract + employer consent letter', Icons.badge_outlined),
-    ('business', 'Business individual', 'Licence + TIN', Icons.storefront_outlined),
-    ('corporate', 'Corporate', 'BRELA + signatory resolution', Icons.apartment_rounded),
+    ('employee', 'Employee', 'TIN + employment letter or payslip', Icons.badge_outlined),
+    ('business', 'Business individual', 'TIN + business licence', Icons.storefront_outlined),
+    ('corporate', 'Corporate', 'TIN + BRELA certificate', Icons.apartment_rounded),
   ];
   static const _regions = [
     'Dar es Salaam', 'Arusha', 'Dodoma', 'Mwanza', 'Mbeya', 'Morogoro', 'Tanga', 'Kilimanjaro', 'Pwani', 'Iringa', 'Tabora', 'Kigoma', 'Shinyanga', //
@@ -68,6 +74,15 @@ class _ApplyScreenState extends State<ApplyScreen> {
   ];
 
   Map<String, dynamic>? get app => s.application;
+
+  // Same maths as the API's LoanCalculator: flat interest, equal instalments, fees deducted at payout.
+  num get _rate => num.tryParse('${s.product?['monthly_rate'] ?? 6.5}') ?? 6.5;
+  int get _term => asInt(s.product?['term_months'] ?? 6);
+  int get _fees => asInt(s.product?['fees'] ?? 330000);
+  int get _maxLoan => asInt(s.product?['max_loan'] ?? 10000000);
+  int get _instalment => ((_amountVal + (_amountVal * _rate * _term / 100).round()) / _term).ceil();
+  int get _net => (_amountVal - _fees).clamp(0, _amountVal);
+  String get _expectedName => '${(app?['account_type'] ?? _accountType) == 'corporate' ? s.profile['company_name'] ?? '' : s.profile['nida_name'] ?? ''}'.trim().toUpperCase();
   bool get _editable => app == null || ['draft', 'info_requested'].contains(app!['stage']);
   Map<String, dynamic> get _shots => (s.product?['vehicle_shots'] as Map<String, dynamic>?) ?? {};
   Map<String, dynamic> get _incomeDocs =>
@@ -80,7 +95,14 @@ class _ApplyScreenState extends State<ApplyScreen> {
     if (a != null && ['closed', 'rejected'].contains(a['stage'])) s.application = null; // a new application starts fresh
     final p = s.profile;
     _accountType = '${app?['account_type'] ?? p['account_type'] ?? 'employee'}';
-    if (app?['requested_amount'] != null) _amount.text = '${asInt(app!['requested_amount'])}';
+    if (app?['requested_amount'] != null) _amountVal = asInt(app!['requested_amount']);
+    _channel = '${app?['payout_channel'] ?? 'mpesa'}';
+    _payAccount.text = '${app?['payout_account'] ?? '${s.user?['phone'] ?? ''}'.replaceFirst('+255', '0')}';
+    _payName.text = '${app?['payout_name'] ?? p['nida_name'] ?? ''}';
+    _payBank.text = '${app?['payout_bank'] ?? ''}';
+    for (final c in [_payAccount, _payName, _payBank]) {
+      c.addListener(() => setState(() {}));
+    }
     _nida.text = '${p['nida_number'] ?? ''}';
     _nidaName.text = '${p['nida_name'] ?? s.user?['name'] ?? ''}';
     _employer.text = '${p['employer_name'] ?? ''}';
@@ -99,6 +121,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
           ? _Step.card
           : _shotsDone < _shots.length
           ? _Step.photos
+          : app!['payout_account'] == null
+          ? _Step.payout
           : _Step.review;
     }
   }
@@ -115,6 +139,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
     _Step.income => app != null && _incomeDone,
     _Step.card => app?['vehicle'] != null && _doc('card_front') != null && _doc('card_back') != null,
     _Step.photos => _shots.isNotEmpty && _shotsDone == _shots.length,
+    _Step.payout => app?['payout_account'] != null,
     _Step.review => false,
   };
 
@@ -156,7 +181,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
         Widget option(String id, IconData icon, String label, String hint) => ListTile(
           leading: CircleAvatar(
             backgroundColor: prefer == id ? Kz.yellow : Kz.brand100,
-            child: Icon(icon, color: Kz.blueDeep),
+            child: Icon(icon, color: prefer == id ? Colors.white : Kz.blueDeep),
           ),
           title: Text(
             t(label),
@@ -247,10 +272,10 @@ class _ApplyScreenState extends State<ApplyScreen> {
   }
 
   Future<void> _saveType() => _run(() async {
-    final amount = int.tryParse(_amount.text.replaceAll(RegExp(r'\D'), ''));
+    final winga = _winga.text.trim().toUpperCase();
     final r = app == null
-        ? await s.api.post('me/applications', {'account_type': _accountType, 'requested_amount': amount})
-        : await s.api.patch('me/applications/${app!['id']}', {'requested_amount': amount});
+        ? await s.api.post('me/applications', {'account_type': _accountType, 'requested_amount': _amountVal, 'winga_code': winga.isEmpty ? null : winga})
+        : await s.api.patch('me/applications/${app!['id']}', {'requested_amount': _amountVal});
     s.setApplication(r['application'] as Map<String, dynamic>);
     setState(() => _step = _Step.identity);
   });
@@ -287,6 +312,19 @@ class _ApplyScreenState extends State<ApplyScreen> {
     setState(() => _step = _Step.photos);
   });
 
+  Future<void> _savePayout() => _run(() async {
+    final r = await s.api.patch('me/applications/${app!['id']}', {
+      'payout': {
+        'channel': _channel,
+        'account': _payAccount.text.trim(),
+        'name': _payName.text.trim().toUpperCase(),
+        'bank': _channel == 'bank' ? _payBank.text.trim() : null,
+      },
+    });
+    s.setApplication(r['application'] as Map<String, dynamic>);
+    setState(() => _step = _Step.review);
+  });
+
   Future<void> _submit() => _run(() async {
     final r = await s.api.post('me/applications/${app!['id']}/submit');
     s.setApplication(r['application'] as Map<String, dynamic>);
@@ -294,7 +332,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
     if (r['resubmitted'] == true || r['passed'] == true) {
       toast(
         context,
-        r['resubmitted'] == true ? t('Resubmitted to your credit officer') : t('Pre-approved up to {amount}', {'amount': tzs(r['limit'])}),
+        r['resubmitted'] == true ? t('Resubmitted to the WingaBox document team') : t('Submitted. WingaBox is verifying your documents.'),
       );
       Navigator.pop(context);
     } else {
@@ -409,7 +447,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '${t('Requested by your credit officer:')} ',
+                        text: '${t('Requested by the WingaBox document team:')} ',
                         style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                       TextSpan(text: t('${app!['info_request'] ?? ''}')),
@@ -475,7 +513,9 @@ class _ApplyScreenState extends State<ApplyScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heading('Choose account type', 'This decides which income documents we ask for.'),
+            _calculator(),
+            const SizedBox(height: 18),
+            _heading('Choose account type', 'This decides which income document we ask for (everyone gives a TIN).'),
             for (final (v, title, desc, icon) in _accountTypes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -513,14 +553,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                 ),
               ),
             const SizedBox(height: 6),
-            _input(
-              '',
-              'How much do you need? (optional)',
-              controller: _amount,
-              keyboard: TextInputType.number,
-              hint: 'e.g. 4000000',
-              formatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
+            if (app == null) _input('', 'Winga code (if a yard agent referred you)', controller: _winga, hint: 'WG-017'),
             _nav(
               next: FilledButton(onPressed: _busy ? null : _saveType, child: Text(t(app == null ? 'Start application' : 'Save & continue'))),
             ),
@@ -618,7 +651,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
               _docRow(
                 'bank_statement',
                 'Bank statement (last 6 months)',
-                hint: 'PDF or photo of every page. Only Kuza staff can open it.',
+                hint: 'PDF or photo of every page. Only WingaBox staff can open it.',
                 highlight: true,
                 viewable: false,
               )
@@ -714,8 +747,11 @@ class _ApplyScreenState extends State<ApplyScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _heading(
-              'Vehicle angles, engine plate and engine video',
-              'Take 11 live photos and a short engine-running video. Each capture carries GPS and time; edited images are flagged.',
+              'Live vehicle photos, guided',
+              t(
+                'Take {n} live photos, including the engine and chassis number plates. Fit the whole car and plate in the frame. Each photo carries GPS and time; edited or old photos are flagged.',
+                {'n': _shots.length},
+              ),
             ),
             GridView.count(
               crossAxisCount: 2,
@@ -724,7 +760,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               childAspectRatio: 4 / 3,
-              children: [for (final e in _shots.entries) _shotTile(e.key, '${e.value}', video: e.key == 'engine_video')],
+              children: [for (final e in _shots.entries) _shotTile(e.key, '${e.value}')],
             ),
             const SizedBox(height: 12),
             Text(
@@ -738,7 +774,45 @@ class _ApplyScreenState extends State<ApplyScreen> {
             ),
             _nav(
               back: _Step.card,
-              next: FilledButton(onPressed: () => _go(_Step.review), child: Text(t('Continue'))),
+              next: FilledButton(onPressed: () => _go(_Step.payout), child: Text(t('Continue'))),
+            ),
+          ],
+        );
+
+      case _Step.payout:
+        final nameOk = _payName.text.trim().toUpperCase() == _expectedName;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _heading('Payout account', t('Where WingaBox sends your cash. It must be in your NIDA name ({name}).', {'name': _expectedName})),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in payoutChannels.entries.where((e) => e.key != 'employer_deduction'))
+                  ChoiceChip(
+                    label: Text(t(c.value)),
+                    selected: _channel == c.key,
+                    onSelected: (_) => setState(() => _channel = c.key),
+                    selectedColor: Kz.brand100,
+                    labelStyle: TextStyle(fontWeight: FontWeight.w800, color: _channel == c.key ? Kz.blue700 : Kz.muted),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _input('', _channel == 'bank' ? 'Account number' : 'Mobile money number', controller: _payAccount, keyboard: TextInputType.number, hint: '0712 345 678'),
+            if (_channel == 'bank') _input('', 'Bank', controller: _payBank, hint: 'CRDB'),
+            _input('', 'Account name', controller: _payName, upper: true),
+            if (_payName.text.trim().isNotEmpty && !nameOk)
+              Text(t('The name must match your NIDA name exactly.'), style: const TextStyle(color: Kz.bad, fontWeight: FontWeight.w700, fontSize: 12)),
+            _nav(
+              back: _Step.photos,
+              next: FilledButton(
+                onPressed: _busy || _payAccount.text.trim().isEmpty || _payName.text.trim().isEmpty || (_channel == 'bank' && _payBank.text.trim().isEmpty)
+                    ? null
+                    : _savePayout,
+                child: Text(t('Save & continue')),
+              ),
             ),
           ],
         );
@@ -749,15 +823,23 @@ class _ApplyScreenState extends State<ApplyScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _heading('Review and submit'),
-            CheckRow(_done(_Step.identity), t('NIDA number and live selfie')),
-            CheckRow(_incomeDone, '${t('Income documents')} (${_incomeDocs.length})'),
-            CheckRow(_doc('card_front') != null && _doc('card_back') != null, t('Vehicle card front and back')),
+            CheckRow(_done(_Step.identity), t('NIDA + face scan')),
+            CheckRow(_incomeDone, '${t('TIN and income document')} (${_incomeDocs.length})'),
+            CheckRow(_doc('card_front') != null && _doc('card_back') != null, t('Vehicle e-card front and back')),
             CheckRow(app?['vehicle'] != null, t('Vehicle details')),
-            CheckRow(_done(_Step.photos), '${t('Vehicle photos and engine video')} ($_shotsDone/${_shots.length})'),
+            CheckRow(_done(_Step.photos), '${t('Vehicle photos')} ($_shotsDone/${_shots.length})'),
+            CheckRow(_done(_Step.payout), '${t('Payout account')}${app?['payout_account'] != null ? ' · ${app!['payout_account']}' : ''}'),
+            Text('🔒 ${t('Title & insurance: done after you agree the amount & sign')}', style: const TextStyle(fontSize: 13, color: Kz.muted)),
             const SizedBox(height: 12),
             Text(
               t(
-                'When you submit, our vehicle value engine reads the plate and engine numbers, checks the age (≤ 15 years) and condition (≥ 60), and estimates the market value. Your limit is the lower of 50% of the value or TZS 10M.',
+                'When you submit, the vehicle value engine checks the age (≤ {age} years), condition (≥ {score}) and owner name, and estimates the market value. Your loan is at most {ltv}% of the value and never above {max}.',
+                {
+                  'age': s.product?['max_vehicle_age'] ?? 15,
+                  'score': s.product?['min_condition'] ?? 60,
+                  'ltv': s.product?['ltv_percent'] ?? 50,
+                  'max': tzs(_maxLoan),
+                },
               ),
               style: const TextStyle(fontSize: 13),
             ),
@@ -788,7 +870,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
               ),
             ],
             _nav(
-              back: _Step.photos,
+              back: _Step.payout,
               next: FilledButton(
                 style: Kz.sunButton(),
                 onPressed: _busy ? null : _submit,
@@ -807,6 +889,52 @@ class _ApplyScreenState extends State<ApplyScreen> {
         );
     }
   }
+
+  /// The storyboard's welcome calculator: slide the amount, see the instalment, fees and what you receive.
+  Widget _calculator() => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(gradient: Kz.headerGradient, borderRadius: BorderRadius.circular(18)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(t('Cash against your car · keep driving it · money in 24 hours'), style: const TextStyle(color: Kz.brand100, fontWeight: FontWeight.w700, fontSize: 12)),
+        const SizedBox(height: 10),
+        Text(t('I need'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        Text(tzs(_amountVal), style: const TextStyle(color: Kz.yellow, fontSize: 28, fontWeight: FontWeight.w900)),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(activeTrackColor: Kz.yellow, thumbColor: Kz.yellow, inactiveTrackColor: Colors.white24),
+          child: Slider(
+            value: _amountVal.clamp(500000, _maxLoan).toDouble(),
+            min: 500000,
+            max: _maxLoan.toDouble(),
+            divisions: ((_maxLoan - 500000) / 100000).round(),
+            onChanged: _editable ? (v) => setState(() => _amountVal = (v / 100000).round() * 100000) : null,
+          ),
+        ),
+        _calcRow(t('Monthly instalment'), '${tzs(_instalment)} × $_term'),
+        _calcRow(t('Fees (inspection, GPS, title)'), '−${tzs(_fees)}'),
+        const Divider(color: Colors.white24, height: 18),
+        _calcRow(t('You receive'), tzs(_net), strong: true),
+      ],
+    ),
+  );
+
+  Widget _calcRow(String k, String v, {bool strong = false}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Expanded(child: Text(k, style: TextStyle(color: Colors.white, fontWeight: strong ? FontWeight.w900 : FontWeight.w500))),
+        const SizedBox(width: 8),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(v, style: TextStyle(color: strong ? Kz.yellow : Colors.white, fontWeight: FontWeight.w900, fontSize: strong ? 20 : 14)),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _stat(String value, String label) => Container(
     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
