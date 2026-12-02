@@ -76,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       final r = await Session.instance.api.post('auth/otp/request', {'phone': _local(_phone.text), 'language': Session.instance.language});
+      if (!mounted) return; // the screen was closed while the request was in flight
       setState(() {
         _phoneSent = '${r['phone']}';
         _sentTo = SentTo.parse(r['sent_to'], _phoneSent);
@@ -86,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _startCooldown();
       if (resend && mounted) toast(context, t('Code sent again.'));
     } catch (e) {
-      setState(() => _error = errorText(e));
+      if (mounted) setState(() => _error = errorText(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

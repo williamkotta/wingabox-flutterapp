@@ -34,6 +34,7 @@ class _ContractScreenState extends State<ContractScreen> {
     setState(() => _busy = true);
     try {
       final r = await s.api.post('me/applications/${s.application!['id']}/contract/otp');
+      if (!mounted) return; // the screen was closed while the request was in flight
       setState(() {
         _sentTo = SentTo.parse(r['sent_to'], '${s.user?['phone'] ?? ''}');
         _testCode = r['test_code']?.toString();
