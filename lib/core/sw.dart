@@ -915,6 +915,8 @@ const webSw = <String, String>{
   "We sent a 6-digit code to:": "Tumetuma nambari ya tarakimu 6 kwenda:",
   "We sent the same 6-digit code to both:": "Tumetuma nambari ileile ya tarakimu 6 kwa njia zote mbili:",
   "Use whichever arrives first.": "Tumia itakayofika kwanza.",
+  "Test mode · your code": "Hali ya majaribio · nambari yako",
+  "Use this code": "Tumia nambari hii",
   "Roles · WINGABOX": "Majukumu · WINGABOX",
   "Roles & permissions": "Majukumu na ruhusa",
   "A role is a named set of permissions. Give people roles on the Users page.": "Jukumu ni kundi la ruhusa lenye jina. Wape watu majukumu kwenye ukurasa wa Watumiaji.",

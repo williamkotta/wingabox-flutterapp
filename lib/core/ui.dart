@@ -478,11 +478,16 @@ class LanguagePicker extends StatelessWidget {
   }
 }
 
-/// "We sent a 6-digit code to:" + one row per channel (web `kz-sent-to`).
+/// "We sent a 6-digit code to:" + one row per channel (web `kz-sent-to`). In on-screen test mode
+/// (backend OTP_SHOW_ON_SCREEN=true) the code itself is shown too, with a button to fill it in.
 class SentTo extends StatelessWidget {
-  const SentTo(this.destinations, {super.key, this.inverse = false});
+  const SentTo(this.destinations, {super.key, this.inverse = false, this.testCode, this.onUse});
   final List<Map<String, dynamic>> destinations;
   final bool inverse;
+
+  /// The code itself: only sent by the server in on-screen test mode (`test_code`).
+  final String? testCode;
+  final ValueChanged<String>? onUse;
 
   /// `sent_to` from the API, falling back to SMS to [phone].
   static List<Map<String, dynamic>> parse(dynamic raw, [String? phone]) {
@@ -530,6 +535,41 @@ class SentTo extends StatelessWidget {
             ),
           ),
         if (many) Text(t('Use whichever arrives first.'), style: TextStyle(fontSize: 12, color: inverse ? Kz.brand200 : Kz.muted)),
+        if (testCode != null && testCode!.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+            decoration: BoxDecoration(
+              color: Kz.warnSoft,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Kz.warn, width: 2),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        t('Test mode · your code').toUpperCase(),
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: Kz.warn),
+                      ),
+                      SelectableText(
+                        testCode!,
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 6, color: Kz.ink),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onUse != null)
+                  FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: Kz.warn, foregroundColor: Colors.white, visualDensity: VisualDensity.compact),
+                    onPressed: () => onUse!(testCode!),
+                    child: Text(t('Use this code')),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }

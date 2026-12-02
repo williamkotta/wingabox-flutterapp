@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +38,20 @@ void main() {
     );
     expect(find.image(const AssetImage(Kz.logo)), findsOneWidget);
     expect(find.text('wingabox', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('SentTo shows the code and fills it in only in on-screen test mode', (tester) async {
+    final dest = [
+      {'channel': 'sms', 'to': '+2557•• ••• 678'},
+    ];
+    String? used;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SentTo(dest))));
+    expect(find.text('123456'), findsNothing);
+
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SentTo(dest, testCode: '123456', onUse: (c) => used = c))));
+    expect(find.text('123456'), findsOneWidget);
+    await tester.tap(find.text('Use this code'));
+    expect(used, '123456');
   });
 
   group('translations', () {
@@ -84,5 +102,40 @@ void main() {
     expect(Session.instance.language, 'sw');
     expect(find.text(t('Sign in or create account')), findsOneWidget);
     expect(find.text('Sign in or create account'), findsNothing);
+  });
+
+  testWidgets('sign-in: in on-screen test mode the code from the server is shown and fills the box', (tester) async {
+    Map<String, dynamic>? sent;
+    final server = MockClient((req) async {
+      sent = jsonDecode(req.body) as Map<String, dynamic>;
+      return http.Response(
+        jsonEncode({
+          'message': 'We sent a 6-digit code to +255745306118.',
+          'phone': '+255745306118',
+          'sent_to': [
+            {'channel': 'sms', 'to': '+2557•• ••• 118'},
+          ],
+          'is_new': false,
+          'test_code': '148082',
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(theme: Kz.theme(), home: const LoginScreen()));
+      await tester.enterText(find.byType(TextField), '0745 306 118');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Send code'));
+      await tester.pumpAndSettle();
+    }, () => server);
+
+    expect(sent?['phone'], isNotNull);
+    expect(find.text('148082'), findsOneWidget); // the code is displayed on the phone
+    await tester.tap(find.text('Use this code'));
+    await tester.pump();
+    final box = tester.widget<TextField>(find.descendant(of: find.byType(CodeField), matching: find.byType(TextField)));
+    expect(box.controller!.text, '148082');
   });
 }

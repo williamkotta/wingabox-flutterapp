@@ -27,6 +27,7 @@ class _ContractScreenState extends State<ContractScreen> {
   bool get _agree => !_ticks.contains(false);
   bool _otpSent = false;
   List<Map<String, dynamic>> _sentTo = [];
+  String? _testCode; // on-screen test mode only
   bool _busy = false;
 
   Future<void> _sendOtp() async {
@@ -35,6 +36,7 @@ class _ContractScreenState extends State<ContractScreen> {
       final r = await s.api.post('me/applications/${s.application!['id']}/contract/otp');
       setState(() {
         _sentTo = SentTo.parse(r['sent_to'], '${s.user?['phone'] ?? ''}');
+        _testCode = r['test_code']?.toString();
         _otpSent = true;
       });
     } catch (e) {
@@ -283,7 +285,7 @@ class _ContractScreenState extends State<ContractScreen> {
               ),
             )
           else ...[
-            SentTo(_sentTo),
+            SentTo(_sentTo, testCode: _testCode, onUse: (c) => setState(() => _code.text = c)),
             const SizedBox(height: 10),
             CodeField(controller: _code, onCompleted: (_) => _sign()),
             const SizedBox(height: 10),

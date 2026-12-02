@@ -23,6 +23,8 @@ const mobileSw = <String, String>{
   'The WingaBox API this app talks to, e.g. http://192.168.1.10:8000/api': 'API ya WingaBox ambayo programu hii inatumia, mf. http://192.168.1.10:8000/api',
   'Cannot reach WingaBox. Check your connection.': 'Imeshindwa kufikia WingaBox. Angalia muunganisho wako.',
   'WingaBox is taking too long to answer. Try again.': 'WingaBox inachukua muda mrefu kujibu. Jaribu tena.',
+  'Connected to WingaBox.': 'Imeunganishwa na WingaBox.',
+  'That address answers, but it is not the WingaBox API.': 'Anwani hiyo inajibu, lakini si API ya WingaBox.',
   'Code sent again.': 'Msimbo umetumwa tena.',
   'New here? Your account is created when you confirm the code.': 'Mgeni? Akaunti yako inafunguliwa ukithibitisha msimbo.',
   'Welcome back! Enter the code to sign in.': 'Karibu tena! Weka msimbo ili uingie.',

@@ -2,16 +2,34 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'i18n.dart';
 
-/// Laravel API base URL. Defaults to the live WingaBox server.
-///   Build time:  flutter build apk --dart-define=API_URL=http://192.168.100.229:8000/api  (a local backend)
+/// Laravel API base URL, picked the same way as the web frontend's:
+///   - debug builds talk to the backend on the developer's machine (the web gets this from the
+///     `ng serve` proxy to 127.0.0.1:8000): 10.0.2.2 from the Android emulator, localhost elsewhere;
+///   - release builds talk to the live WingaBox server.
+/// Overrides:
+///   Build time:  flutter run --dart-define=API_URL=http://192.168.1.198:8000/api  (a phone on the Wi-Fi;
+///                start the backend with `php artisan serve --host=0.0.0.0` so the phone can reach it)
 ///   Run time:    long-press the logo on the sign-in screen to point the app at another server.
 const productionApiUrl = 'https://vehicle.mogafinance.co.tz/api';
-const defaultApiUrl = String.fromEnvironment('API_URL', defaultValue: productionApiUrl);
+const _apiUrlOverride = String.fromEnvironment('API_URL');
+
+/// The backend on the developer's machine, as this device sees it.
+String get localApiUrl {
+  if (!kIsWeb && Platform.isAndroid) return 'http://10.0.2.2:8000/api';
+  return 'http://localhost:8000/api';
+}
+
+final String defaultApiUrl = _apiUrlOverride.isNotEmpty
+    ? _apiUrlOverride
+    : kReleaseMode
+    ? productionApiUrl
+    : localApiUrl;
 
 /// File URLs from the API are built from the backend's APP_URL, which in development is
 /// http://localhost:8000: unreachable from a phone. Point those at the server the app uses.
@@ -56,6 +74,23 @@ class Api {
     } else {
       await prefs.setString(_prefKey, clean);
       baseUrl = clean;
+    }
+  }
+
+  /// Checks that [baseUrl] is a WingaBox API: null when it is, otherwise what went wrong.
+  /// The unauthenticated /auth/me answers 401 with Laravel's JSON, so any other web server
+  /// (a CapRover "nothing deployed here" page, a wrong port) is told apart from the real API.
+  static Future<String?> checkConnection() async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/auth/me'), headers: {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 10));
+      final looksLikeApi = r.statusCode == 401 && (r.headers['content-type'] ?? '').contains('json');
+      return looksLikeApi ? null : t('That address answers, but it is not the WingaBox API.');
+    } on TimeoutException {
+      return t('WingaBox is taking too long to answer. Try again.');
+    } catch (_) {
+      return t('Cannot reach WingaBox. Check your connection.');
     }
   }
 

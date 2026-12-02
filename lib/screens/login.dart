@@ -30,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _phoneSent;
   List<Map<String, dynamic>> _sentTo = [];
+  String? _testCode; // on-screen test mode only
   bool _isNew = false;
   bool _busy = false;
   String? _error;
@@ -78,6 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         _phoneSent = '${r['phone']}';
         _sentTo = SentTo.parse(r['sent_to'], _phoneSent);
+        _testCode = r['test_code']?.toString();
         _isNew = r['is_new'] == true;
         if (!resend) _code.clear();
       });
@@ -143,7 +145,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     if (url == null) return;
     await Api.setBaseUrl(url);
-    if (mounted) toast(context, '${t('Server')}: ${Api.baseUrl}');
+    final problem = await Api.checkConnection();
+    if (mounted) toast(context, '${t('Server')}: ${Api.baseUrl}\n${problem ?? t('Connected to WingaBox.')}');
   }
 
   @override
@@ -273,7 +276,7 @@ class _LoginScreenState extends State<LoginScreen> {
     children: [
       Text(t('Enter your code'), style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 10),
-      SentTo(_sentTo),
+      SentTo(_sentTo, testCode: _testCode, onUse: (c) => setState(() => _code.text = c)),
       const SizedBox(height: 12),
       Notice(
         tone: _isNew ? Tone.sun : Tone.info,
